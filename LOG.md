@@ -22,3 +22,4 @@ Check this before picking a topic: never repeat a topic or angle from the last 3
 - 2026-11-27 | 2026-11-27-small-business-saturday | Small Business Saturday (Nov. 28), 88% likely to shop small: a first visit is not a customer, build visit two | published | media id 17978928549157717 | story: ok
 - 2026-11-28 | 2026-11-28-black-friday-essentials | Black Friday essentials (Adobe: hygiene +40%, cleaning +33%, basics +27% online Nov 1–22 vs Oct avg): needs sell first | published | media id 18091390541295293 | story: ok
 - 2026-11-29 | 2026-11-29-hexed-original-launch | Disney "Hexed" ~$34M 5-day Thanksgiving opening on ~$200M budget, opened 3rd behind sequels: build the crowd before launch | published | media id 18137389909776486 | story: ok
+- 2026-11-30 | 2026-11-30-cyber-monday-checkout | Cyber Monday (Adobe: BF $13.1B +11.1%, CM forecast $15.1B, BNPL $1.09B): the sale is won at checkout | published | media id 18119236553156228 | story: ok
