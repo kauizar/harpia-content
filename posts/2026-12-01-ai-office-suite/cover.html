@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1000"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1000;
+let seed=7;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const G='34,209,30';
+// room background
+let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#030605');g.addColorStop(.6,'#050c08');g.addColorStop(1,'#010201');
+x.fillStyle=g;x.fillRect(0,0,W,H);
+// window with night LA skyline
+const wx=60,wy=40,ww=960,wh=470;
+g=x.createLinearGradient(0,wy,0,wy+wh);g.addColorStop(0,'#03100a');g.addColorStop(.7,'#0a2414');g.addColorStop(1,'#123a1c');
+x.fillStyle=g;x.fillRect(wx,wy,ww,wh);
+for(let i=0;i<90;i++){x.fillStyle=`rgba(220,255,220,${r()*.4})`;x.fillRect(wx+r()*ww,wy+r()*200,1.4,1.4)}
+// hills
+x.fillStyle='#061209';x.beginPath();x.moveTo(wx,wy+330);
+for(let i=0;i<=20;i++){x.lineTo(wx+i*ww/20,wy+300-Math.sin(i*.7)*30-r()*20)}x.lineTo(wx+ww,wy+wh);x.lineTo(wx,wy+wh);x.fill();
+function sky(base,maxH,col,lit){let px=wx;while(px<wx+ww){const w=20+r()*50,h=maxH*(.2+r()*.8);x.fillStyle=col;x.fillRect(px,base-h,w,h);
+ if(lit)for(let yy=base-h+8;yy<base-4;yy+=11)for(let xx=px+4;xx<px+w-4;xx+=9)if(r()<.25){x.fillStyle=r()<.55?`rgba(${G},.5)`:'rgba(255,226,170,.4)';x.fillRect(xx,yy,3,5)}
+ px+=w+2}}
+sky(wy+wh,210,'#071a0e',false);sky(wy+wh,150,'#040d07',true);
+// city glow
+g=x.createRadialGradient(540,wy+wh,10,540,wy+wh,600);g.addColorStop(0,`rgba(${G},.25)`);g.addColorStop(1,'rgba(0,0,0,0)');
+x.fillStyle=g;x.fillRect(wx,wy,ww,wh);
+// window mullions + frame
+x.fillStyle='#020403';x.fillRect(wx+ww/3-5,wy,10,wh);x.fillRect(wx+2*ww/3-5,wy,10,wh);
+x.strokeStyle='#020403';x.lineWidth=18;x.strokeRect(wx,wy,ww,wh);
+// glass reflection streaks
+x.save();x.globalAlpha=.06;x.fillStyle='#fff';x.beginPath();x.moveTo(wx+120,wy);x.lineTo(wx+220,wy);x.lineTo(wx+60,wy+wh);x.lineTo(wx-40,wy+wh);x.fill();
+x.beginPath();x.moveTo(wx+700,wy);x.lineTo(wx+740,wy);x.lineTo(wx+600,wy+wh);x.lineTo(wx+560,wy+wh);x.fill();x.restore();
+// floor
+g=x.createLinearGradient(0,wy+wh,0,H);g.addColorStop(0,'#030805');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,wy+wh+9,W,H);
+// desk
+g=x.createLinearGradient(0,600,0,660);g.addColorStop(0,'#0f1a13');g.addColorStop(1,'#050906');
+x.fillStyle=g;x.beginPath();x.moveTo(120,610);x.lineTo(960,610);x.lineTo(1040,670);x.lineTo(40,670);x.fill();
+x.fillStyle='#030604';x.fillRect(40,670,1000,26);
+x.strokeStyle=`rgba(${G},.35)`;x.lineWidth=2;x.beginPath();x.moveTo(120,610);x.lineTo(960,610);x.stroke();
+// empty chair silhouette
+x.fillStyle='#020403';
+x.beginPath();x.roundRect(450,520,180,170,24);x.fill();
+x.strokeStyle=`rgba(${G},.25)`;x.lineWidth=2;x.beginPath();x.roundRect(450,520,180,170,24);x.stroke();
+x.fillStyle='#020403';x.fillRect(530,690,20,120);x.fillRect(440,800,200,14);
+// floating panels
+function panel(px,py,pw,ph,rot,kind){
+ x.save();x.translate(px+pw/2,py+ph/2);x.rotate(rot);x.translate(-pw/2,-ph/2);
+ x.shadowColor=`rgba(${G},.7)`;x.shadowBlur=50;
+ g=x.createLinearGradient(0,0,0,ph);g.addColorStop(0,'rgba(14,40,22,.92)');g.addColorStop(1,'rgba(6,18,10,.92)');
+ x.fillStyle=g;x.beginPath();x.roundRect(0,0,pw,ph,16);x.fill();x.shadowBlur=0;
+ x.strokeStyle=`rgba(${G},.9)`;x.lineWidth=2.5;x.stroke();
+ x.fillStyle=`rgba(${G},.85)`;x.fillRect(0,0,pw,6);
+ if(kind==='doc'){x.fillStyle='rgba(242,245,242,.85)';x.fillRect(24,30,pw*.55,14);
+  for(let i=0;i<9;i++){x.fillStyle=i===4?`rgba(${G},.9)`:'rgba(242,245,242,.28)';x.fillRect(24,64+i*24,(pw-48)*(i%3===2?.65:.95),8)}}
+ if(kind==='sheet'){const cols=4,rows=8,cw=(pw-40)/cols,rh=(ph-50)/rows;
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){x.strokeStyle='rgba(242,245,242,.18)';x.lineWidth=1;x.strokeRect(20+j*cw,30+i*rh,cw,rh);
+   if(i>0&&r()<.7){x.fillStyle=(i===5&&j===2)?`rgba(${G},1)`:'rgba(242,245,242,.4)';x.fillRect(26+j*cw,30+i*rh+rh/2-3,cw*(.3+r()*.5),6)}}
+  x.strokeStyle=`rgba(${G},1)`;x.lineWidth=3;x.strokeRect(20+2*cw,30+5*rh,cw,rh)}
+ if(kind==='deck'){x.fillStyle='rgba(242,245,242,.85)';x.fillRect(24,30,pw*.5,16);
+  const bw=30;for(let i=0;i<5;i++){const bh=30+i*28;x.fillStyle=i===4?`rgba(${G},1)`:`rgba(${G},.35)`;x.fillRect(34+i*(bw+16),ph-30-bh,bw,bh)}
+  x.strokeStyle=`rgba(${G},.9)`;x.lineWidth=3;x.beginPath();x.moveTo(34,ph-80);x.lineTo(110,ph-110);x.lineTo(180,ph-100);x.lineTo(280,ph-180);x.stroke()}
+ x.restore();
+}
+// beams from desk to panels
+x.save();x.globalCompositeOperation='lighter';
+[[230,250],[540,190],[850,250]].forEach(([tx,ty])=>{g=x.createLinearGradient(540,600,tx,ty);g.addColorStop(0,`rgba(${G},.25)`);g.addColorStop(1,'rgba(0,0,0,0)');
+ x.fillStyle=g;x.beginPath();x.moveTo(520,605);x.lineTo(tx-90,ty);x.lineTo(tx+90,ty);x.lineTo(560,605);x.fill()});
+x.restore();
+panel(95,170,280,300,-.1,'doc');
+panel(810-105,170,280,300,.1,'deck');
+panel(390,110,300,330,0,'sheet');
+// agent cursor + label on the sheet
+function cursor(cx,cy){x.save();x.shadowColor=`rgba(${G},1)`;x.shadowBlur=25;x.fillStyle='#22D11E';
+ x.beginPath();x.moveTo(cx,cy);x.lineTo(cx,cy+56);x.lineTo(cx+14,cy+42);x.lineTo(cx+26,cy+66);x.lineTo(cx+36,cy+61);x.lineTo(cx+24,cy+38);x.lineTo(cx+42,cy+38);x.closePath();x.fill();
+ x.shadowBlur=0;x.strokeStyle='#020403';x.lineWidth=2;x.stroke();
+ x.fillStyle='#22D11E';x.beginPath();x.roundRect(cx+38,cy+62,92,34,8);x.fill();
+ x.fillStyle='#04110a';x.font='bold 20px sans-serif';x.fillText('AGENT',cx+50,cy+86);x.restore()}
+cursor(600,330);
+// sparkles
+x.save();x.globalCompositeOperation='lighter';
+for(let i=0;i<70;i++){const px=200+r()*680,py=90+r()*480,s=r()*2.5;x.fillStyle=`rgba(${G},${.2+r()*.6})`;x.beginPath();x.arc(px,py,s,0,7);x.fill()}
+x.restore();
+// vignette + grain
+g=x.createRadialGradient(540,380,200,540,500,800);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=g;x.fillRect(0,0,W,H);
+const id=x.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const n=(r()-.5)*18;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(id,0,0);
+</script></body></html>
