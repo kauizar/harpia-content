@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1000"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1000;
+let seed=42;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const G='34,209,30',A='255,190,110';
+// dusk sky
+let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#020604');g.addColorStop(.35,'#06140c');g.addColorStop(.62,'#12261a');g.addColorStop(.72,'#2a2416');g.addColorStop(1,'#000');
+x.fillStyle=g;x.fillRect(0,0,W,H);
+// horizon glow
+g=x.createRadialGradient(540,700,10,540,700,700);g.addColorStop(0,'rgba(255,170,90,.32)');g.addColorStop(.4,'rgba(120,90,40,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+// stars
+for(let i=0;i<220;i++){x.fillStyle=`rgba(255,255,255,${r()*.5})`;x.fillRect(r()*W,r()*420,1.3,1.3)}
+// far hills
+x.fillStyle='#0a110c';x.beginPath();x.moveTo(0,690);for(let i=0;i<=W;i+=20)x.lineTo(i,660+Math.sin(i*.006)*24+Math.sin(i*.019)*9);x.lineTo(W,H);x.lineTo(0,H);x.fill();
+// skyline
+const sky=[[330,30,120],[365,40,190],[410,34,150],[448,50,280],[502,36,230],[542,58,330],[604,42,250],[650,30,180],[684,46,210],[734,30,140],[770,38,110]];
+for(const [bx,bw,bh] of sky){const top=720-bh;g=x.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'#070c09');g.addColorStop(1,'#111a14');x.fillStyle=g;x.fillRect(bx,top,bw,bh+10);
+ for(let wy=top+10;wy<715;wy+=12)for(let wx=bx+5;wx<bx+bw-5;wx+=9)if(r()<.32){x.fillStyle=r()<.25?`rgba(${G},.7)`:`rgba(${A},${.35+r()*.4})`;x.fillRect(wx,wy,4,5)}}
+// spire
+x.fillStyle='#0b120d';x.fillRect(570,330,3,60);x.fillStyle=`rgba(${G},1)`;x.beginPath();x.arc(571,330,3,0,7);x.fill();
+// ground
+x.fillStyle='#030504';x.fillRect(0,718,W,H);
+// palm trees
+function palm(px,ph,s){x.strokeStyle='#020302';x.lineWidth=7*s;x.lineCap='round';x.beginPath();x.moveTo(px,760);x.quadraticCurveTo(px+14*s,760-ph/2,px+6*s,760-ph);x.stroke();
+ const tx=px+6*s,ty=760-ph;x.fillStyle='#020302';for(let k=0;k<9;k++){const a=-Math.PI+k*(Math.PI/8)+(r()-.5)*.2;x.beginPath();x.moveTo(tx,ty);
+ const ex=tx+Math.cos(a)*90*s,ey=ty+Math.sin(a)*40*s+35*s;x.quadraticCurveTo(tx+Math.cos(a)*50*s,ty+Math.sin(a)*60*s-10*s,ex,ey);x.quadraticCurveTo(tx+Math.cos(a)*50*s,ty+Math.sin(a)*60*s+4*s,tx,ty+4);x.fill()}}
+palm(150,330,1.1);palm(240,250,.85);palm(880,360,1.15);palm(980,270,.9);
+// lanterns
+function lantern(lx,ly,s,col,alpha){x.save();x.globalCompositeOperation='lighter';
+ g=x.createRadialGradient(lx,ly,0,lx,ly,60*s);g.addColorStop(0,`rgba(${col},${.45*alpha})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(lx,ly,60*s,0,7);x.fill();x.restore();
+ const w=16*s,h=22*s;g=x.createLinearGradient(lx,ly-h/2,lx,ly+h/2);g.addColorStop(0,`rgba(${col},${.55*alpha})`);g.addColorStop(1,`rgba(255,240,200,${alpha})`);
+ x.fillStyle=g;x.beginPath();x.moveTo(lx-w/2,ly-h/2);x.lineTo(lx+w/2,ly-h/2);x.lineTo(lx+w*.4,ly+h/2);x.lineTo(lx-w*.4,ly+h/2);x.closePath();x.fill();
+ x.fillStyle=`rgba(255,255,230,${alpha})`;x.fillRect(lx-w*.2,ly+h/2-3*s,w*.4,3*s)}
+const L=[];
+for(let i=0;i<260;i++){const y=40+Math.pow(r(),.8)*650,depth=1-y/760;const s=.25+(1-depth)*.9*r()+.15;const xx=W/2+(r()-.5)*W*(0.4+ (1-y/760)*1.1);
+ L.push([xx,y,Math.max(.25,Math.min(1.6,s*(y/700)+.2)),r()<.18?G:A,.45+r()*.55])}
+L.sort((a,b)=>a[2]-b[2]);for(const l of L)lantern(...l);
+// hero lanterns
+lantern(540,250,3.4,G,1);lantern(330,380,2.1,A,1);lantern(760,330,2.4,A,1);lantern(640,470,1.6,G,.95);lantern(420,190,1.4,A,.9);
+// grain
+const id=x.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const n=(r()-.5)*18;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(id,0,0);
+// vignette
+g=x.createRadialGradient(540,400,300,540,450,900);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');x.fillStyle=g;x.fillRect(0,0,W,H);
+</script></body></html>
