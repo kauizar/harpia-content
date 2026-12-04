@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1000"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1000;
+let seed=1204;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const G='34,209,30',A='255,186,105';
+// interior wall
+let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#050806');g.addColorStop(.6,'#0b120d');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,W,H);
+// big shop window (left) with dusk street + palms
+const wx=40,wy=70,ww=430,wh=520;
+g=x.createLinearGradient(0,wy,0,wy+wh);g.addColorStop(0,'#081a14');g.addColorStop(.55,'#1d2a1c');g.addColorStop(.8,'#3a2a17');g.addColorStop(1,'#120c07');
+x.fillStyle=g;x.fillRect(wx,wy,ww,wh);
+x.save();x.beginPath();x.rect(wx,wy,ww,wh);x.clip();
+g=x.createRadialGradient(wx+ww*.6,wy+wh*.78,10,wx+ww*.6,wy+wh*.78,420);g.addColorStop(0,'rgba(255,160,80,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(wx,wy,ww,wh);
+for(let i=0;i<70;i++){x.fillStyle=`rgba(255,255,255,${r()*.45})`;x.fillRect(wx+r()*ww,wy+r()*wh*.45,1.2,1.2)}
+// distant buildings
+for(let i=0;i<9;i++){const bx=wx+i*52+r()*10,bh=60+r()*120,bw=34+r()*20,top=wy+wh*.82-bh;x.fillStyle='#0a100c';x.fillRect(bx,top,bw,bh+80);
+ for(let yy=top+8;yy<wy+wh*.82;yy+=11)for(let xx=bx+4;xx<bx+bw-4;xx+=8)if(r()<.25){x.fillStyle=`rgba(${A},${.3+r()*.4})`;x.fillRect(xx,yy,3,4)}}
+// empty sidewalk
+x.fillStyle='#090a08';x.fillRect(wx,wy+wh*.82,ww,wh*.18);
+// street lamp
+x.fillStyle='#030403';x.fillRect(wx+320,wy+190,5,240);
+g=x.createRadialGradient(wx+322,wy+190,0,wx+322,wy+190,110);g.addColorStop(0,'rgba(255,200,130,.75)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(wx+200,wy+80,250,250);
+// palms
+function palm(px,base,ph,s){x.strokeStyle='#020302';x.lineWidth=6*s;x.lineCap='round';x.beginPath();x.moveTo(px,base);x.quadraticCurveTo(px+14*s,base-ph/2,px+6*s,base-ph);x.stroke();
+ const tx=px+6*s,ty=base-ph;x.fillStyle='#020302';for(let k=0;k<9;k++){const a=-Math.PI+k*(Math.PI/8)+(r()-.5)*.2;x.beginPath();x.moveTo(tx,ty);
+ const ex=tx+Math.cos(a)*80*s,ey=ty+Math.sin(a)*36*s+32*s;x.quadraticCurveTo(tx+Math.cos(a)*45*s,ty+Math.sin(a)*55*s-10*s,ex,ey);x.quadraticCurveTo(tx+Math.cos(a)*45*s,ty+Math.sin(a)*55*s+4*s,tx,ty+4);x.fill()}}
+palm(wx+90,wy+wh*.86,330,1);palm(wx+200,wy+wh*.86,240,.75);
+x.restore();
+// window frame + mullion + reflection
+x.strokeStyle='#18201a';x.lineWidth=10;x.strokeRect(wx,wy,ww,wh);x.fillStyle='#18201a';x.fillRect(wx+ww/2-4,wy,8,wh);
+g=x.createLinearGradient(wx,wy,wx+ww,wy+wh);g.addColorStop(.3,'rgba(255,255,255,0)');g.addColorStop(.42,'rgba(255,255,255,.06)');g.addColorStop(.5,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(wx,wy,ww,wh);
+// neon sign on window: green "OPEN"-like bar (abstract)
+x.save();x.shadowColor=`rgba(${G},1)`;x.shadowBlur=30;x.strokeStyle=`rgba(${G},.95)`;x.lineWidth=5;x.beginPath();x.roundRect(wx+60,wy+40,150,50,25);x.stroke();
+x.beginPath();x.arc(wx+95,wy+65,9,0,7);x.stroke();x.restore();
+// overhead pendant lights
+function pendant(px,py,s){x.strokeStyle='#141a15';x.lineWidth=2;x.beginPath();x.moveTo(px,0);x.lineTo(px,py);x.stroke();
+ x.fillStyle='#0d120e';x.beginPath();x.moveTo(px-34*s,py+30*s);x.lineTo(px+34*s,py+30*s);x.lineTo(px+12*s,py);x.lineTo(px-12*s,py);x.fill();
+ x.save();x.globalCompositeOperation='lighter';g=x.createRadialGradient(px,py+34*s,0,px,py+34*s,260*s);g.addColorStop(0,'rgba(255,200,130,.55)');g.addColorStop(.3,'rgba(255,170,90,.15)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-300*s,py-100,600*s,600*s);x.restore();
+ x.fillStyle='rgba(255,235,200,1)';x.beginPath();x.ellipse(px,py+30*s,30*s,5*s,0,0,7);x.fill()}
+pendant(640,110,1.1);pendant(900,90,1.0);
+// counter
+g=x.createLinearGradient(0,600,0,700);g.addColorStop(0,'#2a2216');g.addColorStop(.08,'#16120c');g.addColorStop(1,'#060504');x.fillStyle=g;x.fillRect(0,610,W,H-610);
+x.fillStyle='rgba(255,210,150,.35)';x.fillRect(0,610,W,3);
+// wood grain
+for(let i=0;i<60;i++){x.strokeStyle=`rgba(255,200,140,${r()*.05})`;x.lineWidth=1;x.beginPath();const yy=618+r()*360;x.moveTo(0,yy);x.bezierCurveTo(300,yy+r()*8,700,yy-r()*8,W,yy+r()*6);x.stroke()}
+// POS terminal
+const px=600,py=430;
+x.fillStyle='#101612';x.beginPath();x.roundRect(px,py,200,180,18);x.fill();
+g=x.createLinearGradient(px,py,px,py+180);g.addColorStop(0,'#1e2620');g.addColorStop(1,'#0a0d0b');x.fillStyle=g;x.beginPath();x.roundRect(px+4,py+4,192,172,16);x.fill();
+// screen
+x.save();x.shadowColor=`rgba(${G},.9)`;x.shadowBlur=40;x.fillStyle='#062b0c';x.beginPath();x.roundRect(px+22,py+22,156,92,8);x.fill();x.restore();
+g=x.createLinearGradient(px,py+22,px,py+114);g.addColorStop(0,'#0f4a17');g.addColorStop(1,'#062a0b');x.fillStyle=g;x.beginPath();x.roundRect(px+22,py+22,156,92,8);x.fill();
+x.fillStyle=`rgba(${G},1)`;x.fillRect(px+36,py+40,70,8);x.fillRect(px+36,py+58,110,8);
+x.font='bold 30px Arial';x.fillStyle='#d9ffd6';x.fillText('+$',px+36,py+102);x.fillStyle=`rgba(${G},1)`;x.fillRect(px+80,py+80,80,22);
+// keypad
+for(let i=0;i<3;i++)for(let j=0;j<3;j++){x.fillStyle='#252d27';x.beginPath();x.roundRect(px+34+j*46,py+124+i*0,38,0,4);x.fill()}
+for(let j=0;j<4;j++){x.fillStyle=j==3?`rgba(${G},.85)`:'#28302a';x.beginPath();x.roundRect(px+28+j*38,py+132,30,26,5);x.fill()}
+// long receipt curling out of terminal top, flowing up and across
+x.save();x.shadowColor='rgba(255,220,170,.5)';x.shadowBlur=25;
+const rp=[];for(let t=0;t<=1;t+=.005){const yy=py+10-t*360;const xx=px+100+Math.sin(t*5.2)*120*t-t*120;rp.push([xx,yy])}
+for(let i=0;i<rp.length-1;i++){const [x1,y1]=rp[i],[x2,y2]=rp[i+1];const tw=Math.cos(i*.035)*.5+.5;const w=38*(.35+.65*tw);
+ x.fillStyle=`rgb(${230*(.75+.25*tw)|0},${225*(.75+.25*tw)|0},${210*(.75+.25*tw)|0})`;x.beginPath();x.moveTo(x1-w,y1);x.lineTo(x1+w,y1);x.lineTo(x2+w,y2-1);x.lineTo(x2-w,y2-1);x.fill();
+ if(i%7==0&&tw>.4){x.fillStyle='rgba(40,40,40,.55)';x.fillRect(x1-w*.7,y1-1,w*(.6+r()*.7),2)}}
+x.restore();
+// total line on receipt end
+const [ex,ey]=rp[rp.length-1];x.save();x.shadowColor=`rgba(${G},1)`;x.shadowBlur=20;x.fillStyle=`rgba(${G},1)`;x.fillRect(ex-22,ey+16,44,5);x.restore();
+// shopping bags on counter (left) - full, large
+function bag(bx,by,bw,bh,col,dark){x.fillStyle=dark;x.beginPath();x.moveTo(bx,by);x.lineTo(bx+bw,by);x.lineTo(bx+bw+8,by+bh);x.lineTo(bx-8,by+bh);x.fill();
+ g=x.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,col);g.addColorStop(1,dark);x.fillStyle=g;x.fillRect(bx,by,bw*.94,bh-4);
+ x.strokeStyle='#0a0a0a';x.lineWidth=5;x.beginPath();x.moveTo(bx+bw*.28,by);x.bezierCurveTo(bx+bw*.28,by-70,bx+bw*.72,by-70,bx+bw*.72,by);x.stroke()}
+// items peeking out
+x.fillStyle='#3a5a40';x.fillRect(330,420,40,90);x.fillStyle='#c9a46a';x.beginPath();x.ellipse(410,440,40,26,-.3,0,7);x.fill();x.fillStyle='#1b3a22';x.fillRect(430,400,26,110);
+bag(300,470,200,160,'#1e2a20','#0b100c');
+bag(470,520,120,110,'#2a3a2c','#0d140f');
+// green tissue paper
+x.fillStyle=`rgba(${G},.85)`;x.beginPath();x.moveTo(330,470);x.lineTo(350,430);x.lineTo(372,468);x.lineTo(395,440);x.lineTo(410,470);x.fill();
+// bag logo strip
+x.fillStyle=`rgba(${G},.9)`;x.fillRect(350,540,90,6);
+// coffee cup + pastry (Silver Lake coffee shop nod) on right
+x.fillStyle='#d8d2c4';x.beginPath();x.moveTo(880,520);x.lineTo(950,520);x.lineTo(940,610);x.lineTo(890,610);x.fill();x.fillStyle='#1c1a17';x.fillRect(876,508,78,14);
+x.fillStyle=`rgba(${G},.9)`;x.fillRect(886,555,58,14);
+for(let i=0;i<3;i++){x.strokeStyle=`rgba(255,255,255,${.12-i*.03})`;x.lineWidth=4;x.beginPath();x.moveTo(905+i*12,500);x.bezierCurveTo(890+i*12,460,930+i*12,440,910+i*12,400);x.stroke()}
+x.fillStyle='#b9823e';x.beginPath();x.ellipse(1000,598,52,20,0,Math.PI,0);x.fill();x.fillStyle='#8a5a26';x.beginPath();x.ellipse(1000,600,52,10,0,0,7);x.fill();
+// reflections on counter
+g=x.createRadialGradient(700,640,0,700,640,180);g.addColorStop(0,'rgba(34,209,30,.14)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(500,612,400,200);
+// dust in light
+for(let i=0;i<120;i++){x.fillStyle=`rgba(255,220,170,${r()*.35})`;const a=r()*6.28,d=r()*260;x.fillRect(640+Math.cos(a)*d*.8,300+Math.sin(a)*d,1.6,1.6)}
+// grain
+const id=x.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const n=(r()-.5)*18;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(id,0,0);
+// vignette
+g=x.createRadialGradient(560,400,300,540,450,900);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');x.fillStyle=g;x.fillRect(0,0,W,H);
+</script></body></html>
