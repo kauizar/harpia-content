@@ -3,3 +3,4 @@
 Posts already built and approved, waiting for the next slot. Format: slug | topic | status
 Publish the first `ready` line, then move it to LOG.md as published.
 
+- 2026-12-04-fewer-visits-bigger-tickets | Fiserv Small Business Index Nov 2026 (sales +1.6%, transactions -1.7%, avg ticket +3.3%): win the basket on every trip | ready (built 2026-12-04; not posted: Windsor Instagram token invalidated)
