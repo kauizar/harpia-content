@@ -29,3 +29,4 @@ Check this before picking a topic: never repeat a topic or angle from the last 3
 - 2026-12-04 | 2026-12-04-fewer-visits-bigger-tickets | Fiserv SBI Nov 2026: fewer visits, bigger tickets | not posted (Windsor Instagram session invalidated, needs reconnect; moved to QUEUE as ready) | — | story: not posted
 - 2026-12-14 | 2026-12-04-fewer-visits-bigger-tickets | queued post retry | not posted (Windsor Instagram session still invalidated, owner must reconnect @harpia.global in Windsor) | — | story: not posted
 - 2026-12-15 | 2026-12-04-fewer-visits-bigger-tickets | queued post retry | not posted (Windsor lists @harpia.global as inactive: password_changed; owner must sign in again in Windsor) | — | story: not posted
+- 2026-12-16 | 2026-12-04-fewer-visits-bigger-tickets | queued post retry | not posted (Windsor still lists @harpia.global as inactive: password_changed; owner must sign in again in Windsor) | — | story: not posted
